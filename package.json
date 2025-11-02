@@ -5,7 +5,6 @@
   "description": "Parse german wiktionary",
   "main": "src/index.js",
   "scripts": {
-    "start": "node src/index.js",
     "test": "node --test"
   },
   "author": "Nikola Marincic",

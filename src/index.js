@@ -3,22 +3,6 @@ import { splitEntriesByWordType } from "./parser.js";
 import { extractAllProperties } from "./extractors.js";
 
 /**
- * List of German medical terms to fetch and parse from Wiktionary
- *
- * This is the default query list used when running the application.
- * It contains common medical vocabulary in German.
- *
- * @constant {string[]}
- */
-const queryTerms = [
-  "Durchfall",
-  "Facharzt",
-  "Grippe",
-  "Pädiatrie",
-  "Verkühlung",
-];
-
-/**
  * Displays processing results to the console
  *
  * Outputs two sections: rejected entries (words that couldn't be fetched)
@@ -58,25 +42,34 @@ function displayResults(rejectedEntries, processedWords) {
  * Main application entry point
  *
  * Orchestrates the complete German Wiktionary parsing pipeline:
- * 1. Fetches multiple word entries from the Wiktionary API
- * 2. Splits entries by word type (handling words with multiple grammatical roles)
- * 3. Extracts all grammatical properties (IPA, articles, declensions, etc.)
- * 4. Displays the results to the console
+ * 1. Accepts words from command-line arguments
+ * 2. Fetches multiple word entries from the Wiktionary API
+ * 3. Splits entries by word type (handling words with multiple grammatical roles)
+ * 4. Extracts all grammatical properties (IPA, articles, declensions, etc.)
+ * 5. Displays the results to the console
  *
- * This function processes the hardcoded queryTerms list and handles the entire
- * data flow from fetching to output.
+ * This mimics a REST API pattern where words are provided as input parameters
+ * rather than being hard-coded.
  *
  * @async
+ * @param {string[]} words - Array of German words to parse
  * @returns {Promise<void>} Resolves when all processing and display is complete
  *
  * @example
- * // Run the application
- * run();
- * // Fetches words, parses them, and displays results to console
+ * // Run with specific words
+ * run(["Hund", "Katze", "Baum"]);
  */
-async function run() {
+async function run(words) {
+  // Validate input
+  if (!words || words.length === 0) {
+    console.error("Error: No words provided to parse");
+    console.log("Usage: node src/index.js <word1> <word2> ...");
+    console.log("Example: node src/index.js Hund Katze Baum");
+    process.exit(1);
+  }
+
   // Fetch data from Wiktionary
-  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(queryTerms);
+  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(words);
 
   // Extract individual words from entries
   const individualWords = splitEntriesByWordType(parsedEntries);
@@ -87,4 +80,11 @@ async function run() {
   // Display results
   displayResults(rejectedEntries, processedWords);
 }
-run();
+
+// Get words from command-line arguments (mimics REST API request parameters)
+// process.argv[0] is 'node', process.argv[1] is 'src/index.js'
+// process.argv.slice(2) gets all arguments after the script name
+const cliArgs = process.argv.slice(2);
+
+// Run with CLI args
+run(cliArgs);
