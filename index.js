@@ -1,4 +1,4 @@
-import { baseURL, urlOptions } from "./constants.js";
+import { fetchEntry } from "./fetcher.js";
 
 // const queryTerms = ["schon"];
 const queryTerms = [
@@ -11,28 +11,6 @@ const queryTerms = [
 const rejectedEntries = [];
 const parsedEntries = [];
 let individualWords = [];
-
-// Fetches the entry from wiktionary, for example "Hund"
-async function fetchEntry(entry) {
-  console.log(`Fetching the entry: ${entry}`);
-  const parseURL = baseURL + urlOptions + entry;
-  let data;
-  try {
-    const response = await fetch(parseURL);
-    if (!response.ok) {
-      throw new Error("failed to fetch!");
-    }
-    data = await response.json();
-    if ("error" in data) {
-      throw new Error(
-        `The entry does not exist in the wiktionary ${data.error}`
-      );
-    }
-    return data;
-  } catch (error) {
-    console.error(error);
-  }
-}
 
 // Transforms a single entry into individual words
 // with their own wikitext
@@ -81,7 +59,7 @@ function parseWortart(indicator) {
   return [...matches].map((item) => item[1]);
 }
 
-async function entriesToWordsAndRejects() {
+async function fetchAndParseEntries() {
   let data;
   for (let term of queryTerms) {
     data = await fetchEntry(term);
@@ -224,7 +202,7 @@ function formatVerb(word) {
 
 // Main
 async function run() {
-  await entriesToWordsAndRejects();
+  await fetchAndParseEntries();
 
   // parsing individual words
   individualWords = individualWords
