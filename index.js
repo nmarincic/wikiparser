@@ -1,4 +1,6 @@
-import { fetchEntry } from "./fetcher.js";
+import { fetchMultipleEntries } from "./fetcher.js";
+import { splitEntriesByWordType } from "./parser.js";
+import { extractAllProperties } from "./extractors.js";
 
 // const queryTerms = ["schon"];
 const queryTerms = [
@@ -8,172 +10,6 @@ const queryTerms = [
   "Pädiatrie",
   "Verkühlung",
 ];
-const rejectedEntries = [];
-const parsedEntries = [];
-let individualWords = [];
-
-// Transforms a single entry into individual words
-// with their own wikitext
-function getIndividualWords(entry) {
-  const word = entry.word;
-  const wikitext = entry.wikitext;
-  const result = [];
-  const regex = /===\s*(.*?)\s*===/g;
-  const matches = wikitext.matchAll(regex);
-  if (!matches || matches.length === 0) {
-    return;
-  }
-  for (const match of matches) {
-    result.push({
-      indicator: match[1],
-      start: match.index,
-      end: match.index + match[0].length,
-    });
-  }
-
-  for (let i = 0; i < result.length - 1; i++) {
-    const tempEnd = result[i].end; // new
-    result[i].end = result[i + 1].start - 1; // Set end to the next start - 1
-    result[i].start = tempEnd; // new
-  }
-  // Add the value of the last end to the length of the text
-  result[result.length - 1].end = wikitext.length;
-
-  let final = result.map((item) => {
-    return {
-      word: word,
-      wortart: parseWortart(item.indicator),
-      wikitext: wikitext.slice(item.start, item.end).trim(),
-    };
-  });
-  // return final;
-  return final.filter((item) => item.wortart.length > 0);
-}
-
-function parseWortart(indicator) {
-  const regex = /{{[ ]*Wortart[ ]*\|[ ]*([\S ]+?)[ ]*\|[ ]*Deutsch[ ]*}}/g;
-  const matches = indicator.matchAll(regex);
-  if (!matches || matches.length === 0) {
-    return;
-  }
-  return [...matches].map((item) => item[1]);
-}
-
-async function fetchAndParseEntries() {
-  let data;
-  for (let term of queryTerms) {
-    data = await fetchEntry(term);
-    if (!data) {
-      // record the term that doesn't exist / can't be fetched
-      rejectedEntries.push(term);
-      continue;
-    }
-    // only entry name and wikitext
-    const entry = { word: term, wikitext: data.parse.wikitext["*"] };
-    parsedEntries.push(entry);
-  }
-
-  if (rejectedEntries.length > 0) {
-    console.log("\nrejected entries:");
-    rejectedEntries.forEach((word) => console.log(word));
-  }
-
-  if (parsedEntries.length > 0) {
-    for (const entry of parsedEntries) {
-      const obj = getIndividualWords(entry);
-      individualWords.push(...obj);
-    }
-  }
-}
-
-function applyRegexForProperty(entry, regex, fieldName) {
-  const result = entry.wikitext.matchAll(regex);
-  if (result == undefined) {
-    return entry;
-  }
-  const parsingRes = [...result].map((item) => item[1]);
-  if (parsingRes.length === 0) {
-    return entry;
-  }
-  return Object.assign({}, entry, { [fieldName]: parsingRes });
-}
-
-function getIPA(entry) {
-  return applyRegexForProperty(
-    entry,
-    /{{[ ]*Lautschrift[ ]*\|(.*?)[ ]*}}/g,
-    "IPA"
-  );
-}
-
-function getNominativePlural(entry) {
-  return applyRegexForProperty(
-    entry,
-    /Nominativ Plural[ ]*\d*=([\S]+?)\n/g,
-    "nominativ_plural"
-  );
-}
-
-function getNominativeSingular(entry) {
-  return applyRegexForProperty(
-    entry,
-    /Nominativ Singular[ ]*\d*=([\S]+?)\n/g,
-    "nominativ_singular"
-  );
-}
-
-function getHilfsverb(entry) {
-  return applyRegexForProperty(
-    entry,
-    /Hilfsverb[ ]*[\*]*=([\S]+?)\n/g,
-    "hilfsverb"
-  );
-}
-
-function getPartizip(entry) {
-  return applyRegexForProperty(
-    entry,
-    /Partizip II[ ]*\**=([\S]+?)\n/g,
-    "partizip"
-  );
-}
-
-function getPositiv(entry) {
-  return applyRegexForProperty(entry, /Positiv[ ]*=(\S+?)\n/g, "positiv");
-}
-
-function getKomparativ(entry) {
-  return applyRegexForProperty(entry, /Komparativ[ ]*=(\S+?)\n/g, "komparativ");
-}
-
-function getSuperlativ(entry) {
-  return applyRegexForProperty(entry, /Superlativ[ ]*=(\S+?)\n/g, "superlativ");
-}
-
-function getArticle(entry) {
-  const result = applyRegexForProperty(entry, /Genus=(.)/g, "article");
-  if (!result.article) {
-    return result;
-  }
-  result.article = result.article.map((gender) => {
-    switch (gender) {
-      case "m":
-        return "der";
-      case "f":
-        return "die";
-      case "n":
-        return "das";
-      default:
-        return gender; // In case of unexpected values
-    }
-  });
-  return result;
-}
-
-function removeWikitext(entry) {
-  delete entry["wikitext"];
-  return entry;
-}
 
 function keepIfWortartTypePresent(words, type) {
   return words.filter((item) =>
@@ -200,26 +36,31 @@ function formatVerb(word) {
   return `${word.word};${word.hilfsverb} ${word.partizip};`;
 }
 
+function displayResults(rejectedEntries, processedWords) {
+  if (rejectedEntries.length > 0) {
+    console.log("\nRejected entries:");
+    rejectedEntries.forEach((word) => console.log(`  - ${word}`));
+  }
+
+  if (processedWords.length > 0) {
+    console.log("\nParsed words:");
+    processedWords.forEach((word) => console.log(word));
+  }
+}
+
 // Main
 async function run() {
-  await fetchAndParseEntries();
+  // Fetch data from Wiktionary
+  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(queryTerms);
 
-  // parsing individual words
-  individualWords = individualWords
-    .map((entry) => getIPA(entry))
-    .map((entry) => getArticle(entry))
-    .map((entry) => getNominativeSingular(entry))
-    .map((entry) => getNominativePlural(entry))
-    .map((entry) => getHilfsverb(entry))
-    .map((entry) => getPartizip(entry))
-    .map((entry) => getPositiv(entry))
-    .map((entry) => getKomparativ(entry))
-    .map((entry) => getSuperlativ(entry))
-    .map((entry) => removeWikitext(entry));
-  individualWords.forEach((a) => console.log(a));
-  // let substantives = keepIfWortartTypePresent(individualWords, "Substantiv");
-  // substantives = removeIfWortartTypePresent(substantives, "Nachname");
-  // console.log(substantives);
+  // Extract individual words from entries
+  const individualWords = splitEntriesByWordType(parsedEntries);
+
+  // Parse all grammatical properties
+  const processedWords = extractAllProperties(individualWords);
+
+  // Display results
+  displayResults(rejectedEntries, processedWords);
 }
 run();
 

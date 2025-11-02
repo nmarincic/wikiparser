@@ -26,4 +26,24 @@ async function fetchEntry(entry) {
   }
 }
 
-export { fetchEntry };
+// Fetches multiple entries from wiktionary
+async function fetchMultipleEntries(terms) {
+  const rejectedEntries = [];
+  const parsedEntries = [];
+
+  for (let term of terms) {
+    const data = await fetchEntry(term);
+    if (!data) {
+      // record the term that doesn't exist / can't be fetched
+      rejectedEntries.push(term);
+      continue;
+    }
+    // only entry name and wikitext
+    const entry = { word: term, wikitext: data.parse.wikitext["*"] };
+    parsedEntries.push(entry);
+  }
+
+  return { parsedEntries, rejectedEntries };
+}
+
+export { fetchEntry, fetchMultipleEntries };
