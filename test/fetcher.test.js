@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import { fetchEntry } from "./fetcher.js";
+import { fetchEntry } from "../src/fetcher.js";
 
 test("fetchEntry - should fetch a valid German word", async () => {
   const result = await fetchEntry("Hund");
