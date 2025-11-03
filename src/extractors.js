@@ -228,7 +228,9 @@ function extractArticle(entry) {
   if (!result.article) {
     return result;
   }
-  result.article = result.article.map((gender) => {
+
+  // Map gender abbreviations to articles immutably
+  const mappedArticles = result.article.map((gender) => {
     switch (gender) {
       case "m":
         return "der";
@@ -240,7 +242,9 @@ function extractArticle(entry) {
         return gender; // In case of unexpected values
     }
   });
-  return result;
+
+  // Return new object with mapped articles (immutable)
+  return Object.assign({}, result, { article: mappedArticles });
 }
 
 /**
