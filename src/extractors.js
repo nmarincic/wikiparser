@@ -18,10 +18,13 @@
  * // Returns: { word: "Hund", wikitext: "Genus=m\n", gender: ["m"] }
  */
 function applyRegexForProperty(entry, regex, fieldName) {
-  const result = entry.wikitext.matchAll(regex);
-  if (result == undefined) {
+  // Guard against missing or invalid wikitext
+  if (!entry?.wikitext) {
     return entry;
   }
+
+  const result = entry.wikitext.matchAll(regex);
+  // Note: matchAll returns an iterator, not undefined, so checking result.length won't work
   const parsingRes = [...result].map((item) => item[1]);
   if (parsingRes.length === 0) {
     return entry;

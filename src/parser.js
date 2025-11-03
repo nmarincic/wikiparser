@@ -74,7 +74,7 @@ function splitEntryByWordType(entry) {
     result[i].start = tempEnd;
   }
   // Set the last section to extend to the end of the text
-  result[result.length - 1].end = wikitext.length;
+  result[result.length - 1].end = wikitext.length - 1;
 
   // Create word objects with extracted wikitext for each section
   const wordObjects = result.map((item) => {
