@@ -23,4 +23,24 @@ const baseURL = "https://de.wiktionary.org";
 const urlOptions =
   "/w/api.php?action=parse&format=json&prop=wikitext&disabletoc=&page=";
 
-export { baseURL, urlOptions };
+/**
+ * Maximum number of concurrent API requests
+ *
+ * Limits parallel requests to avoid overwhelming the Wiktionary API
+ * or triggering rate limits.
+ *
+ * @constant {number}
+ */
+const MAX_CONCURRENT_REQUESTS = 5;
+
+/**
+ * Delay between batches of requests in milliseconds
+ *
+ * Adds a pause between batches to respect API rate limits and
+ * avoid being throttled or blocked.
+ *
+ * @constant {number}
+ */
+const BATCH_DELAY_MS = 200;
+
+export { baseURL, urlOptions, MAX_CONCURRENT_REQUESTS, BATCH_DELAY_MS };

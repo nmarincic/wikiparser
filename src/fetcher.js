@@ -1,4 +1,22 @@
-import { baseURL, urlOptions } from "./constants.js";
+import {
+  baseURL,
+  urlOptions,
+  MAX_CONCURRENT_REQUESTS,
+  BATCH_DELAY_MS,
+} from "./constants.js";
+
+/**
+ * Delays execution for a specified amount of time
+ *
+ * @param {number} ms - Milliseconds to delay
+ * @returns {Promise<void>} Promise that resolves after the delay
+ *
+ * @example
+ * await delay(1000); // Wait 1 second
+ */
+function delay(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
 /**
  * Fetches a single word entry from German Wiktionary
@@ -47,12 +65,16 @@ async function fetchEntry(entry) {
 }
 
 /**
- * Fetches multiple word entries from German Wiktionary
+ * Fetches multiple word entries from German Wiktionary in parallel with rate limiting
  *
- * Processes an array of words by fetching each one individually from the
- * Wiktionary API. Separates successful fetches from failures, returning
- * both parsed entries with their wikitext and a list of terms that could
- * not be retrieved.
+ * Processes words in batches to fetch them concurrently while respecting
+ * rate limits. Uses Promise.allSettled() to fetch multiple words at once,
+ * significantly improving performance over sequential requests.
+ *
+ * Rate limiting strategy:
+ * - Processes MAX_CONCURRENT_REQUESTS words at a time
+ * - Adds BATCH_DELAY_MS delay between batches
+ * - Prevents overwhelming the API or triggering rate limits
  *
  * @param {string[]} terms - Array of German words to fetch (e.g., ["Hund", "Katze"])
  * @returns {Promise<Object>} Object containing two arrays:
@@ -76,16 +98,36 @@ async function fetchMultipleEntries(terms) {
   const rejectedEntries = [];
   const parsedEntries = [];
 
-  for (let term of terms) {
-    const data = await fetchEntry(term);
-    if (!data) {
-      // record the term that doesn't exist / can't be fetched
-      rejectedEntries.push(term);
-      continue;
+  // Process terms in batches for rate limiting
+  for (let i = 0; i < terms.length; i += MAX_CONCURRENT_REQUESTS) {
+    const batch = terms.slice(i, i + MAX_CONCURRENT_REQUESTS);
+
+    // Fetch all terms in this batch concurrently
+    const results = await Promise.allSettled(
+      batch.map((term) => fetchEntry(term))
+    );
+
+    // Process results
+    results.forEach((result, index) => {
+      const term = batch[index];
+
+      if (result.status === "fulfilled" && result.value !== null) {
+        // Successfully fetched
+        const entry = {
+          word: term,
+          wikitext: result.value.parse.wikitext["*"],
+        };
+        parsedEntries.push(entry);
+      } else {
+        // Failed to fetch or returned null
+        rejectedEntries.push(term);
+      }
+    });
+
+    // Add delay between batches (except after the last batch)
+    if (i + MAX_CONCURRENT_REQUESTS < terms.length) {
+      await delay(BATCH_DELAY_MS);
     }
-    // only entry name and wikitext
-    const entry = { word: term, wikitext: data.parse.wikitext["*"] };
-    parsedEntries.push(entry);
   }
 
   return { parsedEntries, rejectedEntries };
