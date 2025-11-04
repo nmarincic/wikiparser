@@ -7,9 +7,10 @@ A German Wiktionary parser that extracts grammatical information from German wor
 This tool fetches word entries from the German Wiktionary API and extracts grammatical properties including:
 - IPA pronunciation
 - Grammatical gender (articles: der/die/das)
-- Noun declensions (nominative singular/plural)
-- Verb forms (auxiliary verb, past participle)
+- Noun declensions (nominative/genitive/dative/accusative for all genders)
+- Verb forms (auxiliary verb, past participle, Präteritum)
 - Adjective forms (positive, comparative, superlative)
+- Usage examples (Beispiele)
 
 ## Installation
 
@@ -32,7 +33,7 @@ Parse one or more German words by passing them as command-line arguments:
 node src/index.js Hund Katze Baum
 ```
 
-### Examples
+### Console Output
 
 **Parse a single word:**
 ```bash
@@ -47,7 +48,8 @@ Output:
   IPA: [ 'hʊnt' ],
   article: [ 'der' ],
   nominativ_singular: [ 'Hund' ],
-  nominativ_plural: [ 'Hunde' ]
+  nominativ_plural: [ 'Hunde' ],
+  beispiele: [ 'Der Hund bellt.', ... ]
 }
 ```
 
@@ -71,6 +73,38 @@ Parsed words:
 { word: 'Katze', ... }
 ```
 
+### JSON Output
+
+Use the `--json` flag to output structured JSON instead of console format:
+
+```bash
+node src/index.js Hund --json
+```
+
+Output:
+```json
+{
+  "results": [
+    {
+      "word": "Hund",
+      "wortart": ["Substantiv"],
+      "IPA": ["hʊnt"],
+      "article": ["der"],
+      "nominativ_singular": ["Hund"],
+      "nominativ_plural": ["Hunde"],
+      "beispiele": ["Der Hund bellt.", "..."]
+    }
+  ],
+  "rejected": []
+}
+```
+
+**JSON output is useful for:**
+- Piping to other programs: `node src/index.js Hund --json | jq '.results[0].IPA'`
+- File output: `node src/index.js Hund --json > output.json`
+- REST API integration
+- Database storage
+
 ## Testing
 
 Run the test suite:
@@ -78,53 +112,6 @@ Run the test suite:
 ```bash
 npm test
 ```
-
-## Project Structure
-
-```
-wikiparser/
-├── src/
-│   ├── index.js       # Main entry point & CLI argument handling
-│   ├── fetcher.js     # Wiktionary API communication
-│   ├── parser.js      # Wikitext structure parsing
-│   ├── extractors.js  # Grammatical property extraction
-│   └── constants.js   # API configuration
-├── test/
-│   └── fetcher.test.js
-├── package.json
-└── README.md
-```
-
-## How It Works
-
-1. **Fetch**: Retrieves raw wikitext from German Wiktionary API
-2. **Parse**: Splits entries by word type (nouns, verbs, adjectives, etc.)
-3. **Extract**: Extracts grammatical properties using regex patterns
-4. **Display**: Outputs structured data to console
-
-## API Design
-
-This CLI application is designed to mimic REST API patterns:
-
-**CLI Pattern:**
-```bash
-node src/index.js Hund Katze
-```
-
-**Future REST API Equivalent:**
-```
-GET /api/parse?words=Hund,Katze
-```
-
-The input-based design makes it easy to convert to a REST API, MCP server, or other service architecture.
-
-## Word Types Supported
-
-- **Substantiv** (Nouns): Gender, singular/plural forms
-- **Verb** (Verbs): Auxiliary verb, past participle
-- **Adjektiv** (Adjectives): Positive, comparative, superlative forms
-- **Eigenname** (Proper nouns)
-- **Nachname** (Surnames)
 
 ## License
 
