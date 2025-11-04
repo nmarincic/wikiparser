@@ -185,6 +185,171 @@ function extractNominativeSingular(entry) {
 }
 
 /**
+ * Extracts nominative singular masculine form from wikitext
+ */
+function extractNominativeSingularM(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Nominativ Singular m[ ]*[\*]*=([\S]+?)\n/g,
+    "nominativ_singular_m"
+  );
+}
+
+/**
+ * Extracts nominative singular feminine form from wikitext
+ */
+function extractNominativeSingularF(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Nominativ Singular f[ ]*[\*]*=([\S]+?)\n/g,
+    "nominativ_singular_f"
+  );
+}
+
+/**
+ * Extracts nominative singular neuter form from wikitext
+ */
+function extractNominativeSingularN(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Nominativ Singular n[ ]*[\*]*=([\S]+?)\n/g,
+    "nominativ_singular_n"
+  );
+}
+
+/**
+ * Extracts genitive singular masculine form from wikitext
+ */
+function extractGenitivSingularM(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Genitiv Singular m[ ]*[\*]*=([\S]+?)\n/g,
+    "genitiv_singular_m"
+  );
+}
+
+/**
+ * Extracts genitive singular feminine form from wikitext
+ */
+function extractGenitivSingularF(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Genitiv Singular f[ ]*[\*]*=([\S]+?)\n/g,
+    "genitiv_singular_f"
+  );
+}
+
+/**
+ * Extracts genitive singular neuter form from wikitext
+ */
+function extractGenitivSingularN(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Genitiv Singular n[ ]*[\*]*=([\S]+?)\n/g,
+    "genitiv_singular_n"
+  );
+}
+
+/**
+ * Extracts genitive plural form from wikitext
+ */
+function extractGenitivPlural(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Genitiv Plural[ ]*[\*]*=([\S]+?)\n/g,
+    "genitiv_plural"
+  );
+}
+
+/**
+ * Extracts dative singular masculine form from wikitext
+ */
+function extractDativSingularM(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Dativ Singular m[ ]*[\*]*=([\S]+?)\n/g,
+    "dativ_singular_m"
+  );
+}
+
+/**
+ * Extracts dative singular feminine form from wikitext
+ */
+function extractDativSingularF(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Dativ Singular f[ ]*[\*]*=([\S]+?)\n/g,
+    "dativ_singular_f"
+  );
+}
+
+/**
+ * Extracts dative singular neuter form from wikitext
+ */
+function extractDativSingularN(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Dativ Singular n[ ]*[\*]*=([\S]+?)\n/g,
+    "dativ_singular_n"
+  );
+}
+
+/**
+ * Extracts dative plural form from wikitext
+ */
+function extractDativPlural(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Dativ Plural[ ]*[\*]*=([\S]+?)\n/g,
+    "dativ_plural"
+  );
+}
+
+/**
+ * Extracts accusative singular masculine form from wikitext
+ */
+function extractAkkusativSingularM(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Akkusativ Singular m[ ]*[\*]*=([\S]+?)\n/g,
+    "akkusativ_singular_m"
+  );
+}
+
+/**
+ * Extracts accusative singular feminine form from wikitext
+ */
+function extractAkkusativSingularF(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Akkusativ Singular f[ ]*[\*]*=([\S]+?)\n/g,
+    "akkusativ_singular_f"
+  );
+}
+
+/**
+ * Extracts accusative singular neuter form from wikitext
+ */
+function extractAkkusativSingularN(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Akkusativ Singular n[ ]*[\*]*=([\S]+?)\n/g,
+    "akkusativ_singular_n"
+  );
+}
+
+/**
+ * Extracts accusative plural form from wikitext
+ */
+function extractAkkusativPlural(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Akkusativ Plural[ ]*[\*]*=([\S]+?)\n/g,
+    "akkusativ_plural"
+  );
+}
+
+/**
  * Extracts auxiliary verb (Hilfsverb) for verbs
  *
  * Parses German verb conjugation tables to identify which auxiliary verb
@@ -386,7 +551,22 @@ function extractAllProperties(words) {
     .map((entry) => extractIPA(entry))
     .map((entry) => extractArticle(entry))
     .map((entry) => extractNominativeSingular(entry))
+    .map((entry) => extractNominativeSingularM(entry))
+    .map((entry) => extractNominativeSingularF(entry))
+    .map((entry) => extractNominativeSingularN(entry))
     .map((entry) => extractNominativePlural(entry))
+    .map((entry) => extractGenitivSingularM(entry))
+    .map((entry) => extractGenitivSingularF(entry))
+    .map((entry) => extractGenitivSingularN(entry))
+    .map((entry) => extractGenitivPlural(entry))
+    .map((entry) => extractDativSingularM(entry))
+    .map((entry) => extractDativSingularF(entry))
+    .map((entry) => extractDativSingularN(entry))
+    .map((entry) => extractDativPlural(entry))
+    .map((entry) => extractAkkusativSingularM(entry))
+    .map((entry) => extractAkkusativSingularF(entry))
+    .map((entry) => extractAkkusativSingularN(entry))
+    .map((entry) => extractAkkusativPlural(entry))
     .map((entry) => extractPraeteritum(entry))
     .map((entry) => extractHilfsverb(entry))
     .map((entry) => extractPartizip(entry))
@@ -401,7 +581,22 @@ export {
   extractIPA,
   extractArticle,
   extractNominativeSingular,
+  extractNominativeSingularM,
+  extractNominativeSingularF,
+  extractNominativeSingularN,
   extractNominativePlural,
+  extractGenitivSingularM,
+  extractGenitivSingularF,
+  extractGenitivSingularN,
+  extractGenitivPlural,
+  extractDativSingularM,
+  extractDativSingularF,
+  extractDativSingularN,
+  extractDativPlural,
+  extractAkkusativSingularM,
+  extractAkkusativSingularF,
+  extractAkkusativSingularN,
+  extractAkkusativPlural,
   extractPraeteritum,
   extractHilfsverb,
   extractPartizip,
