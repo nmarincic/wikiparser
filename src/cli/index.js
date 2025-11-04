@@ -1,17 +1,20 @@
 /**
- * CLI entry point
+ * CLI application logic
+ *
+ * This module contains the main CLI application logic but does not execute it.
+ * The execution happens in src/index.js, making this module importable for
+ * testing or programmatic use.
  */
 
-import { parseArgs } from "./args.js";
 import { displayResults, outputJSON } from "./output.js";
 import { parseWords } from "../core.js";
 
 /**
- * Main CLI application entry point
+ * Main CLI application runner
  *
- * Handles CLI-specific concerns like argument parsing, output formatting,
- * error handling, and process exit codes. Uses the core parseWords function
- * for the actual parsing logic.
+ * Handles CLI-specific concerns like output formatting, error handling,
+ * and process exit codes. Uses the core parseWords function for the
+ * actual parsing logic.
  *
  * @async
  * @param {string[]} words - Array of German words to parse
@@ -53,7 +56,4 @@ async function run(words, jsonOutput = false) {
   }
 }
 
-// Parse command-line arguments and run
-const cliArgs = process.argv.slice(2);
-const { words, jsonOutput } = parseArgs(cliArgs);
-run(words, jsonOutput);
+export { run };
