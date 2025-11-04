@@ -20,6 +20,8 @@ import { extractAllProperties } from "./extractors/index.js";
  *
  * @async
  * @param {string[]} words - Array of German words to parse
+ * @param {Object} [options] - Optional configuration
+ * @param {boolean} [options.silent=false] - If true, suppresses progress logging
  * @returns {Promise<Object>} Object with processedWords and rejectedEntries arrays
  *
  * @example
@@ -27,14 +29,14 @@ import { extractAllProperties } from "./extractors/index.js";
  * console.log(result.processedWords); // Array of parsed word objects
  * console.log(result.rejectedEntries); // Array of words that failed to fetch
  */
-async function parseWords(words) {
+async function parseWords(words, options = {}) {
   // Validate input
   if (!words || words.length === 0) {
     throw new Error("No words provided to parse");
   }
 
   // Fetch data from Wiktionary
-  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(words);
+  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(words, options);
 
   // Extract individual words from entries
   const individualWords = splitEntriesByWordType(parsedEntries);

@@ -33,8 +33,10 @@ async function run(words, jsonOutput = false) {
   }
 
   try {
-    // Use core parser logic
-    const { processedWords, rejectedEntries } = await parseWords(words);
+    // Use core parser logic (suppress progress logs in JSON mode)
+    const { processedWords, rejectedEntries } = await parseWords(words, {
+      silent: jsonOutput,
+    });
 
     // Output results in appropriate format
     if (jsonOutput) {

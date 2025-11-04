@@ -26,6 +26,8 @@ function delay(ms) {
  * them and returning null for non-existent entries or network failures.
  *
  * @param {string} entry - The German word to fetch (e.g., "Hund", "Katze")
+ * @param {Object} [options] - Optional configuration
+ * @param {boolean} [options.silent=false] - If true, suppresses progress logging
  * @returns {Promise<Object|null>} The parsed API response containing wikitext,
  *                                  or null if the entry doesn't exist or fetch fails
  *
@@ -39,8 +41,13 @@ function delay(ms) {
  * const data = await fetchEntry("NonexistentWord");
  * console.log(data); // null
  */
-async function fetchEntry(entry) {
-  console.error(`Fetching the entry: ${entry}`);
+async function fetchEntry(entry, options = {}) {
+  const { silent = false } = options;
+
+  if (!silent) {
+    console.log(`Fetching the entry: ${entry}`);
+  }
+
   const parseURL = baseURL + urlOptions + entry;
 
   try {
@@ -77,6 +84,8 @@ async function fetchEntry(entry) {
  * - Prevents overwhelming the API or triggering rate limits
  *
  * @param {string[]} terms - Array of German words to fetch (e.g., ["Hund", "Katze"])
+ * @param {Object} [options] - Optional configuration
+ * @param {boolean} [options.silent=false] - If true, suppresses progress logging
  * @returns {Promise<Object>} Object containing two arrays:
  *                            - parsedEntries: Successfully fetched entries with {word, wikitext}
  *                            - rejectedEntries: Terms that failed to fetch
@@ -94,7 +103,7 @@ async function fetchEntry(entry) {
  * console.log(rejectedEntries);
  * // ["NonexistentWord"]
  */
-async function fetchMultipleEntries(terms) {
+async function fetchMultipleEntries(terms, options = {}) {
   const rejectedEntries = [];
   const parsedEntries = [];
 
@@ -104,7 +113,7 @@ async function fetchMultipleEntries(terms) {
 
     // Fetch all terms in this batch concurrently
     const results = await Promise.allSettled(
-      batch.map((term) => fetchEntry(term))
+      batch.map((term) => fetchEntry(term, options))
     );
 
     // Process results
