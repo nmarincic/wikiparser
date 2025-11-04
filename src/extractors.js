@@ -78,6 +78,14 @@ function extractNominativePlural(entry) {
   );
 }
 
+function extractPraeteritum(entry) {
+  return applyRegexForProperty(
+    entry,
+    /Präteritum_ich[ ]*[\*]*=([\S]+?)\n/g,
+    "praeteritum"
+  );
+}
+
 /**
  * Extracts nominative singular form from wikitext
  *
@@ -304,6 +312,7 @@ function extractAllProperties(words) {
     .map((entry) => extractArticle(entry))
     .map((entry) => extractNominativeSingular(entry))
     .map((entry) => extractNominativePlural(entry))
+    .map((entry) => extractPraeteritum(entry))
     .map((entry) => extractHilfsverb(entry))
     .map((entry) => extractPartizip(entry))
     .map((entry) => extractPositiv(entry))
@@ -317,6 +326,7 @@ export {
   extractArticle,
   extractNominativeSingular,
   extractNominativePlural,
+  extractPraeteritum,
   extractHilfsverb,
   extractPartizip,
   extractPositiv,
