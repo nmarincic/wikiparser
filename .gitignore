@@ -1,2 +1,2 @@
-# Development folder for wikitext experimentation
-dev/
+# Development folder - exclude generated wikitext files only
+dev/*.txt
