@@ -1,6 +1,6 @@
 import { writeFile } from "node:fs/promises";
 import { fetchEntry } from "../src/fetcher.js";
-import { splitEntryByWordType } from "../src/parser.js";
+import { splitEntryByWordType } from "../src/wikitext-splitter.js";
 
 /**
  * Development utility to fetch and save wikitext for experimentation
