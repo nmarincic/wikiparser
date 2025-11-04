@@ -40,7 +40,7 @@ function delay(ms) {
  * console.log(data); // null
  */
 async function fetchEntry(entry) {
-  console.log(`Fetching the entry: ${entry}`);
+  console.error(`Fetching the entry: ${entry}`);
   const parseURL = baseURL + urlOptions + entry;
 
   try {
