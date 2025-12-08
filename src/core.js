@@ -30,13 +30,16 @@ import { extractAllProperties } from "./extractors/index.js";
  * console.log(result.rejectedEntries); // Array of words that failed to fetch
  */
 async function parseWords(words, options = {}) {
-  // Validate input
-  if (!words || words.length === 0) {
-    throw new Error("No words provided to parse");
+  // Validate input - filter out empty strings and non-strings
+  const validWords = (words || []).filter(
+    (w) => typeof w === "string" && w.trim() !== ""
+  );
+  if (validWords.length === 0) {
+    throw new Error("No valid words provided to parse");
   }
 
   // Fetch data from Wiktionary
-  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(words, options);
+  const { parsedEntries, rejectedEntries } = await fetchMultipleEntries(validWords, options);
 
   // Extract individual words from entries
   const individualWords = splitEntriesByWordType(parsedEntries);
@@ -47,4 +50,30 @@ async function parseWords(words, options = {}) {
   return { processedWords, rejectedEntries };
 }
 
-export { parseWords };
+/**
+ * Parse a single German word and extract its grammatical properties
+ *
+ * Returns all matching entries for the word (e.g., noun, proper noun, surname).
+ *
+ * @async
+ * @param {string} word - German word to parse
+ * @param {Object} [options] - Optional configuration
+ * @param {boolean} [options.silent=false] - If true, suppresses progress logging
+ * @returns {Promise<Object[]|null>} Array of parsed word objects, or null if not found
+ *
+ * @example
+ * const results = await parseWord("Hund");
+ * console.log(results[0].article); // ["der"]
+ * console.log(results.length); // 3 (noun, proper noun, surname)
+ */
+async function parseWord(word, options = {}) {
+  const result = await parseWords([word], options);
+
+  if (result.rejectedEntries.includes(word)) {
+    return null;
+  }
+
+  return result.processedWords.length > 0 ? result.processedWords : null;
+}
+
+export { parseWords, parseWord };

@@ -28,6 +28,7 @@ function delay(ms) {
  * @param {string} entry - The German word to fetch (e.g., "Hund", "Katze")
  * @param {Object} [options] - Optional configuration
  * @param {boolean} [options.silent=false] - If true, suppresses progress logging
+ * @param {number} [options.timeout=10000] - Request timeout in milliseconds
  * @returns {Promise<Object|null>} The parsed API response containing wikitext,
  *                                  or null if the entry doesn't exist or fetch fails
  *
@@ -42,7 +43,7 @@ function delay(ms) {
  * console.log(data); // null
  */
 async function fetchEntry(entry, options = {}) {
-  const { silent = false } = options;
+  const { silent = false, timeout = 10000 } = options;
 
   if (!silent) {
     console.log(`Fetching the entry: ${entry}`);
@@ -50,8 +51,11 @@ async function fetchEntry(entry, options = {}) {
 
   const parseURL = baseURL + urlOptions + entry;
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), timeout);
+
   try {
-    const response = await fetch(parseURL);
+    const response = await fetch(parseURL, { signal: controller.signal });
     if (!response.ok) {
       throw new Error(
         `Failed to fetch "${entry}": HTTP ${response.status} ${response.statusText}`
@@ -66,8 +70,14 @@ async function fetchEntry(entry, options = {}) {
     }
     return data;
   } catch (error) {
-    console.error(error);
+    if (error.name === "AbortError") {
+      console.error(`Timeout fetching "${entry}" after ${timeout}ms`);
+    } else {
+      console.error(error);
+    }
     return null;
+  } finally {
+    clearTimeout(timeoutId);
   }
 }
 
@@ -120,7 +130,7 @@ async function fetchMultipleEntries(terms, options = {}) {
     results.forEach((result, index) => {
       const term = batch[index];
 
-      if (result.status === "fulfilled" && result.value !== null) {
+      if (result.status === "fulfilled" && result.value?.parse?.wikitext?.["*"]) {
         // Successfully fetched
         const entry = {
           word: term,
@@ -128,7 +138,7 @@ async function fetchMultipleEntries(terms, options = {}) {
         };
         parsedEntries.push(entry);
       } else {
-        // Failed to fetch or returned null
+        // Failed to fetch, returned null, or unexpected response structure
         rejectedEntries.push(term);
       }
     });

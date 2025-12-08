@@ -3,7 +3,7 @@
  */
 
 import { removeWikitext } from "./helpers.js";
-import { extractIPA, extractBeispiele } from "./common.js";
+import { extractIPA, extractBeispiele, extractBedeutungen } from "./common.js";
 import {
   extractArticle,
   extractNominativeSingular,
@@ -83,6 +83,7 @@ function extractAllProperties(words) {
     .map((entry) => extractPositiv(entry))
     .map((entry) => extractKomparativ(entry))
     .map((entry) => extractSuperlativ(entry))
+    .map((entry) => extractBedeutungen(entry))
     .map((entry) => extractBeispiele(entry))
     .map((entry) => removeWikitext(entry));
 }
@@ -114,6 +115,7 @@ export {
   extractPositiv,
   extractKomparativ,
   extractSuperlativ,
+  extractBedeutungen,
   extractBeispiele,
   removeWikitext,
   // Main orchestration function

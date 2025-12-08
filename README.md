@@ -10,6 +10,7 @@ This tool fetches word entries from the German Wiktionary API and extracts gramm
 - Noun declensions (nominative/genitive/dative/accusative for all genders)
 - Verb forms (auxiliary verb, past participle, Präteritum)
 - Adjective forms (positive, comparative, superlative)
+- Meanings/definitions (Bedeutungen)
 - Usage examples (Beispiele)
 
 ## Installation
@@ -25,7 +26,27 @@ cd wikiparser
 
 ## Usage
 
-### Basic Usage
+### Library Usage
+
+Import and use as an ES module:
+
+```javascript
+import { parseWord, parseWords } from 'wikiparser';
+
+// Parse a single word
+const result = await parseWord('Hund');
+console.log(result.article);  // ["der"]
+console.log(result.IPA);      // ["hʊnt"]
+
+// Parse multiple words
+const { processedWords, rejectedEntries } = await parseWords(['Hund', 'Katze']);
+console.log(processedWords);  // Array of parsed word objects
+console.log(rejectedEntries); // Words that failed to fetch
+```
+
+**TypeScript support:** Type declarations are included (`types.d.ts`).
+
+### CLI Usage
 
 Parse one or more German words by passing them as command-line arguments:
 

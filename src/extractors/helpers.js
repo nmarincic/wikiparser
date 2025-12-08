@@ -26,7 +26,10 @@ function applyRegexForProperty(entry, regex, fieldName) {
 
   const result = entry.wikitext.matchAll(regex);
   // Note: matchAll returns an iterator, not undefined, so checking result.length won't work
-  const parsingRes = [...result].map((item) => item[1]);
+  // Filter out undefined capture groups and empty strings
+  const parsingRes = [...result]
+    .map((item) => item[1])
+    .filter((val) => val !== undefined && val.trim() !== "");
   if (parsingRes.length === 0) {
     return entry;
   }

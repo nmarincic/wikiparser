@@ -5,7 +5,7 @@
  * the grammatical category (e.g., "Substantiv", "Verb", "Adjektiv").
  *
  * @param {string} indicator - The section header text containing the Wortart template
- * @returns {string[] | undefined} Array of word types (Wortart), or undefined if none found
+ * @returns {string[]} Array of word types (Wortart), or empty array if none found
  *
  * @example
  * // Returns ["Substantiv"]
@@ -16,12 +16,15 @@
  * extractWordTypes("{{Wortart|Substantiv|Deutsch}} {{Wortart|Eigenname|Deutsch}}")
  */
 function extractWordTypes(indicator) {
-  const regex = /{{[ ]*Wortart[ ]*\|[ ]*([\S ]+?)[ ]*\|[ ]*Deutsch[ ]*}}/g;
-  const matches = indicator.matchAll(regex);
-  if (!matches || matches.length === 0) {
-    return;
+  if (!indicator) {
+    return [];
   }
-  return [...matches].map((item) => item[1]);
+  const regex = /{{[ ]*Wortart[ ]*\|[ ]*([\S ]+?)[ ]*\|[ ]*Deutsch[ ]*}}/g;
+  const matchArray = [...indicator.matchAll(regex)];
+  if (matchArray.length === 0) {
+    return [];
+  }
+  return matchArray.map((item) => item[1]);
 }
 
 /**
@@ -34,8 +37,8 @@ function extractWordTypes(indicator) {
  * @param {Object} entry - A Wiktionary entry object
  * @param {string} entry.word - The word being parsed (e.g., "Hund")
  * @param {string} entry.wikitext - The full wikitext content from Wiktionary
- * @returns {Object[] | undefined} Array of word objects, each representing a different role,
- *                                  or undefined if no valid sections found
+ * @returns {Object[]} Array of word objects, each representing a different role,
+ *                     or empty array if no valid sections found
  *
  * @example
  * const entry = {
@@ -49,17 +52,22 @@ function extractWordTypes(indicator) {
  * splitEntryByWordType(entry);
  */
 function splitEntryByWordType(entry) {
+  // Guard against missing or invalid entry
+  if (!entry?.wikitext) {
+    return [];
+  }
+
   const word = entry.word;
   const wikitext = entry.wikitext;
   const result = [];
   const regex = /===\s*(.*?)\s*===/g;
-  const matches = wikitext.matchAll(regex);
-  if (!matches || matches.length === 0) {
-    return;
+  const matchArray = [...wikitext.matchAll(regex)];
+  if (matchArray.length === 0) {
+    return [];
   }
 
   // Find all section headers and their positions
-  for (const match of matches) {
+  for (const match of matchArray) {
     result.push({
       indicator: match[1],
       start: match.index,
@@ -73,8 +81,8 @@ function splitEntryByWordType(entry) {
     result[i].end = result[i + 1].start - 1; // Set end to the next start - 1
     result[i].start = tempEnd;
   }
-  // Set the last section to extend to the end of the text
-  result[result.length - 1].end = wikitext.length - 1;
+  // Set the last section to extend to the end of the text (slice is exclusive, so use length not length-1)
+  result[result.length - 1].end = wikitext.length;
 
   // Create word objects with extracted wikitext for each section
   const wordObjects = result.map((item) => {
@@ -114,9 +122,7 @@ function splitEntriesByWordType(parsedEntries) {
 
   for (const entry of parsedEntries) {
     const words = splitEntryByWordType(entry);
-    if (words) {
-      individualWords.push(...words);
-    }
+    individualWords.push(...words);
   }
 
   return individualWords;

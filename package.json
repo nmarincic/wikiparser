@@ -3,7 +3,15 @@
   "version": "1.0.0",
   "type": "module",
   "description": "Parse german wiktionary",
-  "main": "src/index.js",
+  "main": "src/core.js",
+  "types": "types.d.ts",
+  "exports": {
+    ".": {
+      "types": "./types.d.ts",
+      "default": "./src/core.js"
+    },
+    "./cli": "./src/index.js"
+  },
   "scripts": {
     "test": "node --test"
   },
